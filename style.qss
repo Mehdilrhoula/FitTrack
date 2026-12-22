@@ -1,0 +1,16 @@
+QWidget { font: 14px "DejaVu Sans"; color: #d3dae7; }
+Window, QDialog { background: #101523; }
+#brand { color: #c4fd75; font-size: 30px; font-weight: bold; padding-right: 20px; }
+#title { font-size: 21px; font-weight: bold; color: white; }
+#day { font-weight: bold; color: #abbad0; }
+QPushButton, QDateEdit, QComboBox, QSpinBox {
+    border: 1px solid #48536b; background: #222c40; padding: 11px; border-radius: 10px;
+}
+QPushButton#chosen, QPushButton#accent { color: #1d3122; background: #b7ee76; font-weight: bold; }
+QPushButton#closed { color: #8995ac; background: #161c2c; border-color: #242d42; }
+QPushButton:hover, QPushButton:focus { border-color: #c4fd75; }
+#card { background: #213e39; border-radius: 16px; }
+#score { font-weight: bold; font-size: 22px; color: #c4fd75; }
+#info { color: #e0f6e8; }
+#status { color: #b8c6df; }
+QAbstractItemView, QCalendarWidget QWidget, QMessageBox { background: #222c40; }
