@@ -1,4 +1,20 @@
-# FitTrack
+# FitTrack — Replanifier sans réduire le repos
+
+Une marge de trajet de vingt minutes révèle un second conflit. Trois séances restent possibles sur la semaine.
+
+**Python 3.12 · PySide6 · 14 tests sous Linux** · [Démonstration vidéo](docs/demo.mp4)
+
+![Replanifier sans réduire le repos](agenda.png)
+
+## Architecture et arbitrages
+
+Les heures disponibles sont pondérées selon l’assiduité récente. Une recherche combinatoire maximise les séances compatibles et identifie le minimum de créneaux à rouvrir.
+
+[`agenda.py`](agenda.py) · [`app.py`](app.py) · [`local_writer.py`](local_writer.py) · [`routine.py`](routine.py)
+
+Les événements récurrents et les fuseaux nommés nécessitent une vérification manuelle. L’application ne formule aucun conseil médical.
+
+## Guide pratique
 
 Pour les personnes aux horaires variables, comment placer des séances aux heures où elles sont généralement tenues ? Les demandes [wger #121](https://github.com/wger-project/wger/issues/121) et [#2638](https://github.com/wger-project/wger/issues/2638) ont motivé une vue directe des sept prochains jours avec objectif mesurable. Hypothèse à vérifier sur plusieurs semaines, sans promesse de résultat sportif ni conseil médical.
 
