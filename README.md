@@ -27,3 +27,11 @@ L’assistant local estime la régularité des trois horaires avec une moyenne b
 ## Validation
 
 Exécuter `.venv/bin/python -m unittest`. Huit tests sous Linux avec Qt hors écran, dont reprise après fermeture, apprentissage des horaires, replanification et année bissextile. Import dans des calendriers tiers non testé.
+
+## Trouver le minimum de créneaux à libérer
+
+Avec un objectif de trois séances espacées de deux jours, ne conserver que deux journées disponibles. Si une amélioration est possible, ouvrir « Voir les alternatives ». Les propositions maximisent le nombre de séances possibles, puis minimisent les disponibilités à ajouter. L’historique départage les solutions et choisit un horaire par journée fermée. Modifier manuellement la grille pour essayer une autre heure.
+
+Appliquer modifie l’aperçu seulement. Cliquer sur « Enregistrer la semaine » pour conserver les changements. L’assistant ne réduit jamais l’espacement de lui-même. Il ignore les contraintes absentes du journal et ne donne aucun avis médical.
+
+![Alternative simulée](options.png)

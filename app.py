@@ -5,10 +5,10 @@ import sys
 
 from PySide6.QtCore import QDate
 from PySide6.QtWidgets import (
-    QApplication, QComboBox, QDateEdit, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QComboBox, QDialog, QDateEdit, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
-from routine import DAYS, HOURS, Journal, calendar, choose, slots
+from routine import DAYS, HOURS, Journal, alternatives, calendar, choose, slots
 
 
 def label(text, role=""):
@@ -45,6 +45,36 @@ def demo(now):
     first = now.date()+timedelta(days=1)
     book.save(first, [s for i,s in enumerate(slots(first)) if i not in (0, 5, 6, 8, 10, 13, 17)], 3, 2, 45)
     return book
+
+
+class Options(QDialog):
+    def __init__(self, solutions, target, parent):
+        super().__init__(parent)
+        self.setWindowTitle("FitTrack · Alternatives")
+        self.resize(580, 390)
+        self.solutions = solutions
+        layout = QVBoxLayout(self)
+        layout.addWidget(label("Quels créneaux pouvez-vous libérer ?", "title"))
+        self.picker = QComboBox()
+        layout.addWidget(self.picker)
+        self.picker.addItems(["   +   ".join(f"{DAYS[d.weekday()]} {d:%d/%m} à {h} h"
+                                             for d, h in opened) for opened, _ in solutions])
+        maximum = len(solutions[0][1])
+        layout.addWidget(label(f"Maximum compatible    {maximum} / {target} séances", "score"))
+        self.preview = label("")
+        layout.addWidget(self.preview)
+        layout.addWidget(label("Espacement conservé. Vérifiez vos disponibilités avant de valider."))
+        layout.addLayout(row(button("Annuler", self.reject),
+                             button("Appliquer à l’aperçu", self.accept, "accent")))
+        self.picker.currentIndexChanged.connect(self.render)
+        self.render()
+
+    def render(self):
+        opened, plan = self.solutions[self.picker.currentIndex()]
+        lines = [f"{DAYS[d.weekday()]} {d:%d/%m}     {h:02} h" +
+                 ("     ·     à libérer" if (d, h) in opened else "     ·     disponible")
+                 for (d, h), _ in plan]
+        self.preview.setText("\n\n".join(lines))
 
 
 class Window(QWidget):
@@ -95,7 +125,8 @@ class Window(QWidget):
         self.result = label("", "score")
         self.explain = label("", "info")
         self.explain.setWordWrap(True)
-        details.addWidget(self.result)
+        self.adjust = button("Voir les alternatives", self.adjust_plan)
+        details.addLayout(row(self.result, self.adjust))
         details.addWidget(self.explain)
         root.addWidget(card)
         root.addWidget(label("Journal de régularité", "title"))
@@ -128,7 +159,12 @@ class Window(QWidget):
             cell.style().polish(cell)
         count = len(chosen)
         self.result.setText(f"{count} / {self.target.value()} séances    ·    {count*self.duration.value()} minutes")
-        if count < self.target.value():
+        self.solutions = alternatives(self.first, self.available, history,
+                                      self.target.value(), self.gap.value())
+        self.adjust.setVisible(bool(self.solutions))
+        if count < self.target.value() and not self.solutions:
+            text = "Il manque des séances. Même avec tous les jours libres, cet espacement limite la semaine à " + str(count) + " séance(s)."
+        elif count < self.target.value():
             text = f"Il manque {self.target.value()-count} créneau(x) compatible(s). Libérez une autre journée ou ajustez votre objectif."
         elif not history:
             text = "Sans historique, les premiers créneaux compatibles sont retenus."
@@ -143,6 +179,14 @@ class Window(QWidget):
         pending = self.book.pending(self.first)
         self.status.setText(f"Dernière séance à renseigner : {pending[0][0]} à {pending[0][1]} h"
                             if pending else "Aperçu recalculé. Enregistrez pour conserver ces disponibilités.")
+
+    def adjust_plan(self):
+        dialog = Options(self.solutions, self.target.value(), self)
+        if dialog.exec():
+            opened, _ = self.solutions[dialog.picker.currentIndex()]
+            for slot in opened:
+                self.cells[slot].setChecked(True)
+            self.refresh()
 
     def record(self, done):
         day = self.day.date().toPython()

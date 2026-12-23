@@ -109,3 +109,32 @@ def calendar(plan, duration):
                       f"DTSTART:{start:%Y%m%dT%H%M%S}", f"DTEND:{end:%Y%m%dT%H%M%S}",
                       "SUMMARY:Séance personnelle", "END:VEVENT"])
     return ("\r\n".join(lines + ["END:VCALENDAR", ""])).encode()
+
+
+def alternatives(first, available, history, target, gap):
+    """Un meilleur horaire par journée fermée suffit pour maximiser le score."""
+    available = set(available)
+    initial = choose(available, history, target, gap)
+    if len(initial) == target:
+        return []
+    active = {day for day, _ in available}
+    candidates = {}
+    for slot in slots(first):
+        day, _ = slot
+        if day not in active:
+            score = estimate(slot, history)
+            if day not in candidates or score > candidates[day][1]:
+                candidates[day] = (slot, score)
+    extra = [slot for slot, score in candidates.values()]
+    maximum = len(choose(available.union(extra), history, target, gap))
+    if maximum == len(initial):
+        return []
+    for count in range(1, len(extra) + 1):
+        solutions = []
+        for opened in combinations(extra, count):
+            plan = choose(available.union(opened), history, target, gap)
+            if len(plan) == maximum:
+                solutions.append((opened, plan))
+        if solutions:
+            return sorted(solutions, key=lambda x: -sum(score for _, score in x[1]))
+    return []
