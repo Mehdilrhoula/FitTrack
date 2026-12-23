@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
     QApplication, QComboBox, QDialog, QDateEdit, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QMessageBox, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
+from agenda import Agenda
 from routine import DAYS, HOURS, Journal, alternatives, calendar, choose, slots
 
 
@@ -91,6 +92,7 @@ class Window(QWidget):
         root.setSpacing(15)
         heading = row(label("FitTrack", "brand"), label("DÉMO   /   Historique fictif" if preview else "Journal local"))
         heading.addStretch()
+        heading.addWidget(button("Vérifier mon agenda", self.import_calendar))
         heading.addWidget(button("Exporter .ics", self.export))
         heading.addWidget(button("Enregistrer la semaine", self.save, "accent"))
         root.addLayout(heading)
@@ -130,7 +132,7 @@ class Window(QWidget):
         details.addWidget(self.explain)
         root.addWidget(card)
         root.addWidget(label("Journal de régularité", "title"))
-        self.summary = label("")
+        self.summary = label("", "history")
         root.addWidget(self.summary)
         self.day = QDateEdit(QDate.currentDate().addDays(-1))
         self.day.setCalendarPopup(True)
@@ -203,6 +205,20 @@ class Window(QWidget):
     def save(self):
         self.book.save(self.first, self.available, self.target.value(), self.gap.value(), self.duration.value())
         self.status.setText("Semaine enregistrée sur cet ordinateur.")
+
+    def import_calendar(self):
+        filename, _ = QFileDialog.getOpenFileName(self, "Lire un agenda", "", "Agenda (*.ics)")
+        if not filename:
+            return
+        try:
+            with Path(filename).open("rb") as stream:
+                dialog = Agenda(stream.read(2_000_001), self)
+            if dialog.exec():
+                for slot in dialog.blocked:
+                    self.cells[slot].setChecked(False)
+                self.refresh()
+        except (OSError, ValueError) as error:
+            QMessageBox.warning(self, "Agenda", str(error))
 
     def export(self):
         if not self.plan:

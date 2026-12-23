@@ -35,3 +35,13 @@ Avec un objectif de trois séances espacées de deux jours, ne conserver que deu
 Appliquer modifie l’aperçu seulement. Cliquer sur « Enregistrer la semaine » pour conserver les changements. L’assistant ne réduit jamais l’espacement de lui-même. Il ignore les contraintes absentes du journal et ne donne aucun avis médical.
 
 ![Alternative simulée](options.png)
+
+## Vérifier un agenda avant de planifier
+
+« Vérifier mon agenda » lit un fichier ICS UTF-8 de 2 Mo maximum. Les intervalles comportant DTSTART et DTEND sont comparés aux créneaux encore disponibles, avec la durée actuelle et une marge réglable avant et après. Les heures locales sans fuseau, UTC avec Z et journées entières sont acceptées. Un événement se terminant à l’heure de début de la séance ne bloque pas celle-ci si la marge est nulle.
+
+Les événements annulés et transparents sont exclus. Les récurrences, fuseaux nommés, événements sans fin explicite et formats non pris en charge nécessitent une vérification manuelle. Le fichier ne reste pas lié au journal. Réimporter après changement de durée ou d’agenda. Les alternatives peuvent proposer de rouvrir des créneaux fermés, vérifier les conflits avant acceptation.
+
+Appliquer ne modifie que l’aperçu. Enregistrer pour conserver les indisponibilités. Les intitulés de rendez-vous ne sont ni stockés ni envoyés au modèle. Le brouillon facultatif utilise une consigne générique avec Ollama sur 127.0.0.1:11434 et qwen2.5:1.5b. Le connecteur est testé sur serveur simulé. Aucun envoi automatique de message.
+
+![Réorganisation d’une semaine fictive](agenda.png)

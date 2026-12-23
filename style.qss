@@ -14,3 +14,8 @@ QPushButton:hover, QPushButton:focus { border-color: #c4fd75; }
 #info { color: #e0f6e8; }
 #status { color: #b8c6df; }
 QAbstractItemView, QCalendarWidget QWidget, QMessageBox { background: #222c40; }
+#history { background: #202c41; color: #b7daf7; padding: 14px; border-radius: 9px; font-weight: bold; }
+#warning { background: #55342d; color: #ffd2ab; padding: 12px; border-radius: 8px; }
+Agenda QListWidget, Agenda QPlainTextEdit { background: #222c40; color: #f0f3ff; border: 1px solid #48536b; border-radius: 10px; padding: 9px; }
+Agenda QListWidget::item { padding: 7px; }
+QPushButton:disabled { color: #8e98ac; background: #27323f; }
